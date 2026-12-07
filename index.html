@@ -3,25 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Préparation aux Intras (100 Questions par examen)</title>
+    <title>Préparation aux Examens (100 Questions par examen)</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
-        .app-container { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
+        .app-container { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 850px; }
         h1 { font-size: 1.8rem; color: #0f172a; text-align: center; margin-top: 0; margin-bottom: 1.5rem; }
         .subtitle { text-align: center; color: #64748b; margin-bottom: 2rem; }
-        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .menu-card { border: 2px solid #e2e8f0; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+        .menu-card { border: 2px solid #e2e8f0; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; justify-content: center; }
         .menu-card:hover { border-color: #3b82f6; background-color: #eff6ff; transform: translateY(-2px); }
-        .menu-card h2 { color: #1e293b; font-size: 1.3rem; margin-bottom: 10px; }
-        .menu-card p { color: #64748b; font-size: 0.95rem; }
-        .progress-container { margin-bottom: 2rem; text-align: center; }
+        .menu-card h2 { color: #1e293b; font-size: 1.25rem; margin-top: 0; margin-bottom: 10px; }
+        .menu-card p { color: #64748b; font-size: 0.92rem; margin: 0; line-height: 1.4; }
+        .progress-container { margin-bottom: 1.5rem; text-align: center; }
         progress { width: 100%; height: 10px; border-radius: 5px; }
         progress::-webkit-progress-bar { background-color: #e2e8f0; border-radius: 5px; }
         progress::-webkit-progress-value { background-color: #3b82f6; border-radius: 5px; }
         .progress-text { font-size: 0.95rem; color: #64748b; font-weight: 500; margin-bottom: 8px; }
-        .question { font-size: 1.25rem; margin-bottom: 1.5rem; font-weight: 600; color: #0f172a; line-height: 1.5; }
+        .question { font-size: 1.2rem; margin-bottom: 1.25rem; font-weight: 600; color: #0f172a; line-height: 1.5; }
+        #question-image { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+        #question-image svg { max-width: 220px; height: auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15)); }
         .options { display: flex; flex-direction: column; gap: 12px; }
-        button.option-btn { padding: 16px 20px; border: 2px solid #e2e8f0; border-radius: 8px; background: #ffffff; cursor: pointer; transition: all 0.2s; font-size: 1.05rem; text-align: left; color: #334155; font-weight: 500; }
+        button.option-btn { padding: 15px 20px; border: 2px solid #e2e8f0; border-radius: 8px; background: #ffffff; cursor: pointer; transition: all 0.2s; font-size: 1.02rem; text-align: left; color: #334155; font-weight: 500; }
         button.option-btn:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
         button.option-btn:disabled { cursor: default; }
         button.option-btn.correct { background: #f0fdf4; border-color: #22c55e; color: #166534; }
@@ -31,7 +33,6 @@
         #next-btn { display: none; }
         .hidden { display: none !important; }
         .score-display { font-size: 3.5rem; font-weight: bold; color: #3b82f6; margin: 1rem 0; }
-        @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -48,6 +49,10 @@
                     <h2>Intra 2 : Aérodynamique</h2>
                     <p>Cours 7 & 8 (Portance, Écoulement, Couche Limite, Profils)</p>
                 </div>
+                <div class="menu-card" onclick="startQuiz('intra3')">
+                    <h2>Intra 3 : Systèmes & Moteurs</h2>
+                    <p>Cours 10, 11 & 12 (Instrumentation, Trains d'atterrissage, Moteurs)</p>
+                </div>
             </div>
         </div>
 
@@ -59,6 +64,7 @@
                 <progress id="progress-bar" value="1" max="100"></progress>
             </div>
             <div class="question" id="question">Chargement...</div>
+            <div id="question-image" class="hidden"></div>
             <div class="options" id="options"></div>
             <button id="next-btn" class="action-btn">Question Suivante</button>
         </div>
@@ -74,293 +80,11 @@
     </div>
 
     <script>
-        const databases = {
-            intra1: [
-                { q: "Qu'est-ce qu'une molécule ?", o: ["Un atome isolé", "Un assemblage de deux atomes ou plus liés", "Un électron libre", "Un noyau atomique"], a: 1 },
-                { q: "De quoi est composé le dioxygène (O2) ?", o: ["Deux atomes d'hydrogène", "Un atome d'oxygène et un carbone", "Deux atomes d'oxygène identiques", "Trois atomes d'oxygène"], a: 2 },
-                { q: "De quoi est composée l'eau (H2O) ?", o: ["Deux hydrogènes, un oxygène", "Deux oxygènes, un hydrogène", "Un hydrogène, un oxygène", "Deux hydrogènes, deux oxygènes"], a: 0 },
-                { q: "Dans quel état la matière a-t-elle une forme et un volume fixes ?", o: ["Liquide", "Gaz", "Solide", "Plasma"], a: 2 },
-                { q: "Dans quel état la matière a-t-elle un volume fixe, mais épouse la forme du contenant ?", o: ["Solide", "Gaz", "Liquide", "Bose-Einstein"], a: 2 },
-                { q: "Dans quel état la matière n'a-t-elle ni forme ni volume fixes ?", o: ["Solide", "Liquide", "Gaz", "Glace"], a: 2 },
-                { q: "Quelle est l'unité de la masse dans le système international ?", o: ["Le Newton", "Le Joule", "Le Kilogramme", "Le Watt"], a: 2 },
-                { q: "Quelle est l'unité du poids ?", o: ["Le Kilogramme", "Le Newton", "Le Pascal", "Le Joule"], a: 1 },
-                { q: "Quelle est la valeur standard de l'accélération gravitationnelle (g) sur Terre ?", o: ["9.81 m/s²", "10.5 m/s²", "1.62 m/s²", "3.14 m/s²"], a: 0 },
-                { q: "Si on va sur la Lune, que se passe-t-il avec la masse d'un objet ?", o: ["Elle diminue", "Elle augmente", "Elle reste la même", "Elle devient nulle"], a: 2 },
-                { q: "Si on va sur la Lune, que se passe-t-il avec le poids d'un objet ?", o: ["Il diminue", "Il augmente", "Il reste le même", "Il s'inverse"], a: 0 },
-                { q: "Comment se calcule la masse volumique ?", o: ["Masse × Volume", "Masse ÷ Volume", "Volume ÷ Masse", "Poids ÷ Volume"], a: 1 },
-                { q: "Quelle est l'unité courante de la masse volumique ?", o: ["kg/m²", "kg/m³", "N/m³", "Joules/kg"], a: 1 },
-                { q: "Qu'est-ce que la gravité spécifique (densité relative) ?", o: ["Le rapport de la masse sur le volume", "La masse volumique d'une substance divisée par celle de l'eau", "L'accélération gravitationnelle divisée par 9.81", "Le poids divisé par la masse"], a: 1 },
-                { q: "Quelle est la masse volumique de l'eau (référence) ?", o: ["1 kg/cm³", "1 g/cm³", "100 g/cm³", "10 g/m³"], a: 1 },
-                { q: "Si la densité relative d'un matériau est de 0.8, que fait-il dans l'eau ?", o: ["Il coule", "Il flotte", "Il explose", "Il se dissout"], a: 1 },
-                { q: "Si la densité relative d'un matériau est de 1.25, que fait-il dans l'eau ?", o: ["Il coule", "Il flotte", "Il reste suspendu au milieu", "Il s'évapore"], a: 0 },
-                { q: "Un bac de 3 m³ contient 3000 kg d'eau. Quelle est sa masse volumique ?", o: ["100 kg/m³", "1000 kg/m³", "9000 kg/m³", "3000 kg/m³"], a: 1 },
-                { q: "Quel instrument utilise-t-on pour mesurer la densité relative d'un électrolyte ?", o: ["Un manomètre", "Un baromètre", "Un hydromètre", "Un dynamomètre"], a: 2 },
-                { q: "Qu'est-ce que l'énergie potentielle (Ep) ?", o: ["Énergie due au mouvement", "Énergie thermique dissipée", "Énergie emmagasinée due à la position ou l'état", "Énergie due au frottement"], a: 2 },
-                { q: "Quelle est la formule de l'énergie potentielle gravitationnelle ?", o: ["Ep = 1/2 m v²", "Ep = F × d", "Ep = m × g × h", "Ep = W / t"], a: 2 },
-                { q: "Qu'est-ce que l'énergie cinétique (Ec) ?", o: ["Énergie due à la chaleur", "Énergie emmagasinée en hauteur", "Énergie due au mouvement d'un objet", "Énergie chimique"], a: 2 },
-                { q: "Quelle est la formule de l'énergie cinétique ?", o: ["Ec = m × g × h", "Ec = 1/2 m v²", "Ec = F / A", "Ec = P × V"], a: 1 },
-                { q: "En quelle unité s'exprime l'énergie (cinétique ou potentielle) ?", o: ["En Watts (W)", "En Joules (J)", "En Newtons (N)", "En Pascals (Pa)"], a: 1 },
-                { q: "Le travail effectué contre le frottement se transforme toujours en :", o: ["Énergie potentielle", "Lumière", "Chaleur", "Électricité"], a: 2 },
-                { q: "Quelle est la formule du travail (W) ?", o: ["W = m × a", "W = F × d", "W = P / t", "W = 1/2 m v²"], a: 1 },
-                { q: "Dans quelle condition le travail mécanique est-il considéré comme accompli ?", o: ["Si l'objet chauffe", "Si une force est appliquée sans déplacement", "Si le déplacement se produit dans la direction de la force", "Si la masse de l'objet change"], a: 2 },
-                { q: "Qu'est-ce que la puissance (P) ?", o: ["La force multipliée par la distance", "Le taux auquel le travail est effectué (W/t)", "L'énergie cinétique maximale", "La pression par unité de surface"], a: 1 },
-                { q: "Quelle est l'unité de la puissance ?", o: ["Le Joule (J)", "Le Newton (N)", "Le Watt (W)", "Le Kelvin (K)"], a: 2 },
-                { q: "Combien de Watts équivalent à 1 cheval-vapeur (Hp) ?", o: ["1000 W", "746 W", "500 W", "9.81 W"], a: 1 },
-                { q: "Qu'est-ce qu'un levier ?", o: ["Une surface en pente", "Une barre rigide qui pivote autour d'un point fixe", "Une roue avec une corde", "Un fluide sous pression"], a: 1 },
-                { q: "Dans un levier de Classe 1, où se trouve le pivot ?", o: ["À l'extrémité près de l'effort", "Entre l'effort et la résistance", "À l'extrémité près de la résistance", "Il n'y a pas de pivot"], a: 1 },
-                { q: "Dans un levier de Classe 2, où se trouve la résistance ?", o: ["Entre le pivot et l'effort", "Aux deux extrémités", "Sur le pivot", "À l'extérieur du système"], a: 0 },
-                { q: "L'avant-bras humain est un exemple de quel type de levier (Effort au centre) ?", o: ["Classe 1", "Classe 2", "Classe 3", "Classe 4"], a: 2 },
-                { q: "Une brouette est un exemple de quel type de levier (Résistance au centre) ?", o: ["Classe 1", "Classe 2", "Classe 3", "Poulie"], a: 1 },
-                { q: "Quelle est la formule d'équilibre d'un levier ?", o: ["F1/L1 = F2/L2", "F1 × L1 = F2 × L2", "F1 + L1 = F2 + L2", "L1/F1 = L2/F2"], a: 1 },
-                { q: "Quel est l'avantage mécanique d'un plan incliné ?", o: ["Longueur de la rampe / Hauteur à franchir", "Hauteur / Longueur", "Force / Poids", "Poids / Distance"], a: 0 },
-                { q: "Si une rampe fait 9 pi de long et 3 pi de haut, quel est son avantage mécanique ?", o: ["27", "12", "3", "0.33"], a: 2 },
-                { q: "Que fait une poulie fixe simple ?", o: ["Elle réduit la force de moitié", "Elle change seulement la direction de la force", "Elle multiplie la force par 4", "Elle réduit la distance de moitié"], a: 1 },
-                { q: "À quoi sert un engrenage droit (Spur gear) ?", o: ["Changer la direction à 90 degrés", "Relier deux arbres parallèles", "Transformer une rotation en translation linéaire", "Créer un mouvement de fluide"], a: 1 },
-                { q: "À quoi sert un engrenage conique (Bevel gear) ?", o: ["Générer un très fort avantage mécanique à basse vitesse", "Relier des arbres parallèles", "Changer la direction de l'entraînement (souvent 90°)", "Mesurer la pression"], a: 2 },
-                { q: "Quel mécanisme offre un fort avantage mécanique où un tour d'arbre avance la roue d'une seule dent ?", o: ["Engrenage droit", "Poulie mobile", "Vis sans fin", "Engrenage conique"], a: 2 },
-                { q: "Où trouve-t-on souvent un engrenage planétaire en aéronautique ?", o: ["Dans les freins", "Dans les manomètres", "Dans les réductions d'hélice et transmissions d'hélicoptère", "Dans les pompes à carburant uniquement"], a: 2 },
-                { q: "Quelle contrainte étire un matériau et tend à l'allonger ?", o: ["Tension", "Compression", "Cisaillement", "Torsion"], a: 0 },
-                { q: "Quelle contrainte écrase un matériau et tend à le raccourcir ?", o: ["Tension", "Compression", "Flexion", "Torsion"], a: 1 },
-                { q: "La flexion est une combinaison de quelles contraintes ?", o: ["Torsion et cisaillement", "Tension et compression", "Tension et torsion", "Compression et cisaillement"], a: 1 },
-                { q: "Qu'est-ce que le cisaillement (Shear) ?", o: ["Une force qui tord", "Des forces opposées qui glissent l'une contre l'autre", "Une force qui allonge", "Une force qui écrase"], a: 1 },
-                { q: "Le transfert de chaleur par mouvement d'un fluide (liquide ou gaz) se nomme :", o: ["Conduction", "Convection", "Radiation", "Ébullition"], a: 1 },
-                { q: "Le transfert de chaleur par ondes électromagnétiques sans support matériel s'appelle :", o: ["Conduction", "Convection", "Radiation", "Dilatation"], a: 2 },
-                { q: "La majorité des matériaux font quoi lorsqu'ils sont chauffés ?", o: ["Ils se contractent", "Ils se subliment", "Ils se dilatent (augmentent de volume)", "Ils deviennent plus denses"], a: 2 },
-                { q: "L'allongement d'une unité de longueur pour une hausse de 1°C est appelé :", o: ["Densité relative", "Chaleur spécifique", "Coefficient de dilatation linéaire", "Module d'élasticité"], a: 2 },
-                { q: "Qu'est-ce que la chaleur spécifique ?", o: ["La température d'ébullition", "L'énergie nécessaire pour élever la température d'une unité de masse de 1°", "La chaleur dégagée par la friction", "La température du zéro absolu"], a: 1 },
-                { q: "Comparativement à l'eau (1.000), les métaux ont une chaleur spécifique :", o: ["Plus élevée", "Plus faible", "Identique", "Infinie"], a: 1 },
-                { q: "Sur l'échelle Kelvin, à quoi correspond le point de congélation de l'eau ?", o: ["0 K", "100 K", "273 K", "373 K"], a: 2 },
-                { q: "Sur l'échelle Rankine, à quoi correspond le zéro absolu ?", o: ["492 °R", "-460 °R", "0 °R", "273 °R"], a: 2 },
-                { q: "Quelle est la formule de la pression ?", o: ["P = F × A", "P = F / A", "P = A / F", "P = m × g"], a: 1 },
-                { q: "Si on répartit la même force sur une plus petite surface, la pression :", o: ["Diminue", "Reste la même", "Augmente", "Devient nulle"], a: 2 },
-                { q: "Quelle pression inclut la pression atmosphérique ambiante (et n'est jamais négative) ?", o: ["Pression manométrique", "Pression absolue", "Pression différentielle", "Pression dynamique"], a: 1 },
-                { q: "Quelle pression a pour zéro l'air ambiant et peut être négative (dépression) ?", o: ["Pression absolue", "Pression manométrique", "Pression totale", "Pression barométrique"], a: 1 },
-                { q: "Qu'est-ce qu'un manomètre mesure typiquement ?", o: ["Pression absolue de l'atmosphère", "Pression manométrique d'un fluide dans un système fermé", "L'humidité de l'air", "La température de l'huile"], a: 1 },
-                { q: "Qu'est-ce qu'un baromètre mesure ?", o: ["La pression des pneus", "La pression hydraulique", "La pression atmosphérique absolue", "La pression d'admission du moteur"], a: 2 },
-                { q: "Quel mécanisme est couramment utilisé dans les manomètres pour sa robustesse ?", o: ["Le tube de Bourdon", "Le tube de Pitot", "Le baromètre à mercure", "Le prisme de Newton"], a: 0 },
-                { q: "Les liquides sont généralement considérés comme :", o: ["Très compressibles", "Quasi incompressibles", "Des gaz parfaits", "Des solides amorphes"], a: 1 },
-                { q: "Les gaz sont considérés comme :", o: ["Quasi incompressibles", "Très compressibles", "Indilatables", "Des fluides statiques"], a: 1 },
-                { q: "Selon la loi de Boyle (P1V1 = P2V2), à température constante, si le volume augmente, la pression :", o: ["Augmente", "Diminue", "Reste constante", "Double"], a: 1 },
-                { q: "Selon la loi de Charles (V1/T1 = V2/T2), à pression constante, si la température absolue augmente, le volume :", o: ["Augmente", "Diminue", "Reste constant", "Tombe à zéro"], a: 0 },
-                { q: "Pour utiliser la loi générale des gaz (P1V1/T1 = P2V2/T2), les températures doivent être en :", o: ["Celsius", "Fahrenheit", "Unités absolues (Kelvin ou Rankine)", "Pourcentages"], a: 2 },
-                { q: "Que stipule la loi de Dalton ?", o: ["La pression totale d'un mélange de gaz = produit des pressions", "La pression totale = somme des pressions partielles de chaque gaz", "La pression est inversement proportionnelle au volume", "L'air est composé uniquement d'oxygène"], a: 1 },
-                { q: "En altitude, la proportion d'oxygène dans l'air reste à ~21%, mais sa pression partielle :", o: ["Augmente", "Chute", "Reste identique à celle au niveau de la mer", "Devient toxique"], a: 1 },
-                { q: "La poussée d'Archimède est une force verticale dirigée vers :", o: ["Le bas", "La gauche", "Le haut", "Le centre de gravité"], a: 2 },
-                { q: "Formule de la poussée d'Archimède (flottabilité) :", o: ["F = m × a", "F = ρ × g × V", "F = P × A", "F = W / d"], a: 1 },
-                { q: "Un objet coule si la poussée d'Archimède est :", o: ["Supérieure à son poids", "Égale à son poids", "Inférieure à son poids", "Nulle seulement"], a: 2 },
-                { q: "La loi de Pascal stipule qu'une pression appliquée à un fluide confiné :", o: ["Se transmet intégralement dans toutes les directions", "Diminue avec la distance", "Se transforme en chaleur", "N'affecte que le fond du contenant"], a: 0 },
-                { q: "D'après la loi de Pascal (F1/A1 = F2/A2), une petite force sur une petite surface produit :", o: ["Une petite force sur une grande surface", "Une grande force sur une grande surface", "Aucune force", "Une dépression au centre"], a: 1 },
-                { q: "Selon le principe de Bernoulli, si la vitesse d'un fluide augmente, sa pression :", o: ["Augmente", "Diminue", "Reste constante", "Fluctue aléatoirement"], a: 1 },
-                { q: "Que se passe-t-il dans le resserrement d'un tube Venturi ?", o: ["La vitesse diminue, la pression augmente", "La vitesse augmente, la pression baisse", "La vitesse et la pression augmentent", "Le fluide s'arrête"], a: 1 },
-                { q: "Le principe de l'effet Venturi est fondamental pour :", o: ["La portance aérodynamique et les carburateurs", "La dilatation des solides", "Le calcul du poids", "Le fonctionnement des engrenages"], a: 0 },
-                { q: "Dans un mouvement circulaire, l'objet accélère-t-il même à vitesse constante ?", o: ["Non", "Oui, car il change constamment de direction", "Oui, car sa masse augmente", "Non, la vitesse constante implique aucune accélération"], a: 1 },
-                { q: "Comment est dirigée la force centripète dans un mouvement circulaire ?", o: ["Vers l'extérieur", "Tangentiellement", "Vers le centre du cercle", "Vers le bas"], a: 2 },
-                { q: "Comment est dirigée la vitesse tangentielle ?", o: ["Vers le centre", "Perpendiculaire au rayon, dans la direction du mouvement", "Vers l'arrière", "En diagonale vers le haut"], a: 1 },
-                { q: "Que possède un vecteur ?", o: ["Une masse et un volume", "Une grandeur (magnitude) et une direction", "Une température et une pression", "Uniquement une grandeur"], a: 1 },
-                { q: "En navigation, le triangle des vitesses combine la vitesse air et quel autre vecteur pour obtenir la vitesse sol ?", o: ["La vitesse du son", "Le vecteur gravité", "Le vecteur vent", "L'angle de calage"], a: 2 },
-                { q: "Quelle loi de Newton est appelée 'principe d'inertie' ?", o: ["1re loi", "2e loi", "3e loi", "Loi de la gravitation"], a: 0 },
-                { q: "Quelle loi de Newton lie force et accélération (F = m × a) ?", o: ["1re loi", "2e loi", "3e loi", "Loi de Pascal"], a: 1 },
-                { q: "Dans F = m × a, si la masse augmente mais la force reste identique, l'accélération :", o: ["Augmente", "Diminue", "Reste constante", "S'inverse"], a: 1 },
-                { q: "La propulsion d'un réacteur s'explique principalement par :", o: ["La 1re loi de Newton", "La loi de Boyle", "La 3e loi de Newton (Action-Réaction)", "Le principe d'Archimède"], a: 2 },
-                { q: "Quelle est l'unité de l'accélération ?", o: ["m/s", "m/s²", "N/m", "kg/s"], a: 1 },
-                { q: "Un fluide est :", o: ["Seulement un liquide", "Seulement un gaz", "Un liquide ou un gaz", "Un solide déformable"], a: 2 },
-                { q: "Dans un système hydraulique de précision, pourquoi utilise-t-on un liquide plutôt qu'un gaz ?", o: ["Parce qu'il est très compressible", "Parce qu'il est peu compressible", "Parce qu'il est plus léger", "Parce qu'il ne chauffe pas"], a: 1 },
-                { q: "Si l'énergie mécanique entraîne une génératrice, elle se transforme en énergie :", o: ["Thermique pure", "Électrique", "Chimique", "Potentielle élastique"], a: 1 },
-                { q: "Quelle est la définition du Poids ?", o: ["La quantité de matière d'un objet", "La force exercée par la gravité sur la masse", "Le volume occupé", "La densité relative"], a: 1 },
-                { q: "L'équation Ep = 1/2 k x² s'applique à quelle forme d'énergie potentielle ?", o: ["Gravitationnelle", "Chimique", "Thermique", "Élastique (ressort)"], a: 3 },
-                { q: "L'allongement d'une pièce métallique chauffée est proportionnel à sa longueur initiale et à...", o: ["Son poids", "L'écart de température", "Sa vitesse", "La pression atmosphérique"], a: 1 },
-                { q: "Si la pression atmosphérique baisse, comment cela affecte-t-il la lecture d'un pneu sur un manomètre ordinaire ?", o: ["La lecture change car le zéro de référence (P atm) a changé", "Elle reste absolument identique", "Le pneu se dégonfle automatiquement", "Le manomètre se brise"], a: 0 },
-                { q: "Quelle est la relation entre P totale et P manométrique au niveau de la mer (P atm = 101.3 kPa) ?", o: ["P abs = P man + 101.3 kPa", "P man = P abs + 101.3 kPa", "P abs = P man - 101.3 kPa", "P totale = P atm / 2"], a: 0 },
-                { q: "Quel mécanisme transmet le mouvement dans un manomètre classique de pression d'huile ?", o: ["Un thermomètre à mercure", "Un tube de Bourdon (tube courbe qui se redresse sous la pression)", "Une poulie mobile", "Un engrenage planétaire"], a: 1 },
-                { q: "Si vous doublez la force sur un même piston (surface constante), la pression :", o: ["Reste la même", "Est divisée par deux", "Double", "Quadruple"], a: 2 },
-                { q: "La température où le mouvement des molécules cesse complètement est :", o: ["0 °C", "0 K (Zéro absolu)", "100 °C", "32 °F"], a: 1 },
-                { q: "Le coefficient de dilatation de l'aluminium est 24x10⁻⁶, celui de l'acier est 11x10⁻⁶. Lequel se dilatera le plus pour un même écart de chaleur ?", o: ["L'acier", "L'aluminium", "Ils se dilatent également", "Le verre"], a: 1 },
-                { q: "Le travail (W) se mesure en Joules. 1 Joule équivaut à :", o: ["1 Newton / mètre", "1 Newton × mètre", "1 Watt / seconde", "1 kg / m³"], a: 1 }
-            ],
-            intra2: [
-                { q: "Quelles sont les trois théories de la portance abordées dans le cours 7 ?", o: ["Temps de parcours, Quantité de mouvement, Viscosité", "Gravité, Magnétisme, Poussée", "Archimède, Pascal, Boyle", "Inertie, Relativité, Thermodynamique"], a: 0 },
-                { q: "Dans la théorie des temps de parcours (Bernoulli), l'air sur l'extrados va plus vite, ce qui crée :", o: ["Une surpression", "Une dépression", "Une augmentation de la gravité", "Une chute de température extrême"], a: 1 },
-                { q: "Quelle affirmation est FAUSSE à propos de la théorie des temps de parcours ?", o: ["La pression à l'intrados est plus élevée", "L'air va plus vite sur l'extrados", "Les filets d'air se rejoignent exactement en même temps au bord de fuite", "Bernoulli contribue à diminuer la pression à l'extrados"], a: 2 },
-                { q: "Selon l'effet de circulation (John Denker), quel air arrive au bord de fuite en premier ?", o: ["L'air du dessous (intrados)", "L'air du dessus (extrados)", "Ils arrivent en même temps", "Cela dépend de l'altitude"], a: 1 },
-                { q: "La théorie de la quantité de mouvement explique la portance par la déviation de l'air. Dans quel sens l'air est-il dévié par l'aile ?", o: ["Vers le haut", "Vers le bas (Downwash)", "Vers l'avant", "Latéralement"], a: 1 },
-                { q: "Sur quelle loi de Newton repose principalement la portance par déflexion (l'air pousse l'aile vers le haut en retour) ?", o: ["1re loi", "2e loi", "3e loi (Action-Réaction)", "Loi de l'inertie"], a: 2 },
-                { q: "Dans l'équation de la quantité de mouvement L = ṁ · Δv, que représente ṁ ?", o: ["La masse de l'avion", "La masse volumique de l'air", "La masse d'air déviée par seconde (kg/s)", "Le Mach critique"], a: 2 },
-                { q: "Qu'est-ce que l'effet Coanda ?", o: ["La séparation des filets d'air", "La tendance d'un fluide à suivre une surface courbe", "L'augmentation de pression avec la vitesse", "L'échauffement de l'air par friction"], a: 1 },
-                { q: "Quel phénomène physique est la cause fondamentale de l'effet Coanda et de la couche limite ?", o: ["La gravité", "La viscosité de l'air", "La pression atmosphérique", "Le magnétisme terrestre"], a: 1 },
-                { q: "Qu'est-ce que la 'condition d'adhérence' (no-slip condition) dans la couche limite ?", o: ["La vitesse de l'air par rapport à la paroi est maximale", "La vitesse de l'air par rapport à la paroi est nulle (v=0)", "La pression est nulle à la paroi", "La température chute à zéro absolu"], a: 1 },
-                { q: "Où la vitesse de l'air dans la couche limite atteint-elle (environ) celle de l'écoulement libre ?", o: ["Au contact de la paroi", "Au-delà de l'épaisseur δ de la couche limite", "Jamais", "Seulement à l'intrados"], a: 1 },
-                { q: "Dans l'exemple de la balle courbe au baseball, que fait la rotation de la balle ?", o: ["Elle annule la gravité", "Elle crée une portance (déviation de l'air) similaire à une aile", "Elle chauffe l'air jusqu'à l'inflammation", "Elle augmente le poids de la balle"], a: 1 },
-                { q: "Pourquoi une balle de golf a-t-elle des alvéoles (dimples) ?", o: ["Pour rendre la balle plus légère", "Pour rendre la couche limite turbulente, l'aidant à rester collée plus longtemps (Effet Coanda)", "Pour réduire sa vitesse de rotation", "Pour augmenter la traînée de frottement pure"], a: 1 },
-                { q: "Comment fonctionne l'aileron arrière d'une voiture de Formule 1 ?", o: ["Il repousse l'air vers le haut pour plaquer la voiture au sol (déportance)", "Il soulève l'arrière de la voiture", "Il annule l'effet de sol", "Il fonctionne uniquement avec Archimède"], a: 0 },
-                { q: "Quels sont les trois types d'écoulement d'air, du plus ordonné au plus désordonné ?", o: ["Tourbillonnaire, turbulent, laminaire", "Laminaire, turbulent, tourbillonnaire", "Compressible, laminaire, statique", "Sonique, subsonique, transsonique"], a: 1 },
-                { q: "Dans un écoulement laminaire, comment se comportent les particules ?", o: ["Elles se mélangent violemment", "Elles glissent les unes sur les autres en trajectoires rectilignes et parallèles", "Elles tournent sur elles-mêmes", "Elles remontent le courant"], a: 1 },
-                { q: "Comment se comporte l'écoulement turbulent (par rapport au laminaire) ?", o: ["Trajectoires presque parallèles mais non rectilignes, sans tourbillons inversés", "Totalement désordonné avec écoulement inversé", "Complètement immobile", "Parfaitement lisse et droit"], a: 0 },
-                { q: "La résistance de l'air (traînée) est proportionnelle à quatre facteurs, dont le carré de la vitesse (V²). Si la vitesse double, que fait la résistance ?", o: ["Elle double", "Elle quadruple", "Elle est divisée par deux", "Elle reste constante"], a: 1 },
-                { q: "Dans la formule R = K · ρ · V² · S, que représente 'S' ?", o: ["La surface perpendiculaire à l'écoulement", "La vitesse du son", "La force statique", "Le coefficient de forme"], a: 0 },
-                { q: "Dans la même formule, que représente 'ρ' (rho) ?", o: ["La pression absolue", "La viscosité dynamique", "La masse volumique de l'air", "Le rayon de la courbure"], a: 2 },
-                { q: "Que se passe-t-il avec la résistance de l'air (R) si l'altitude augmente ?", o: ["Elle augmente car l'air est plus dense", "Elle diminue car la masse volumique de l'air (ρ) diminue", "Elle double automatiquement", "Elle n'est pas affectée par l'altitude"], a: 1 },
-                { q: "Quelle forme offre le moins de résistance à l'air (K le plus faible) ?", o: ["Le disque perpendiculaire", "La sphère", "Le corps fuselé (profil d'aile)", "La demi-sphère à l'avant"], a: 2 },
-                { q: "Que compare le nombre de Reynolds (Re) ?", o: ["Forces de portance / traînée", "Forces d'inertie / forces de viscosité", "Pression statique / Pression dynamique", "Vitesse de l'avion / Vitesse du son"], a: 1 },
-                { q: "Si le nombre de Reynolds est très élevé, que cela indique-t-il sur le fluide ?", o: ["Le milieu est très dense et visqueux (ex: miel)", "Le fluide est peu dense et la vitesse est élevée (forces d'inertie dominent)", "Le fluide est immobile", "Il y a un vide parfait"], a: 1 },
-                { q: "Dans l'équation de Reynolds Re = (ρ · V · l) / μ, que représente 'l' ?", o: ["La portance", "La corde ou la longueur de référence", "La viscosité cinématique", "La température de l'air"], a: 1 },
-                { q: "Qu'est-ce que le point de transition sur une aile ?", o: ["Où la portance devient traînée", "Où la couche limite passe de laminaire à turbulente", "Où l'avion passe le mur du son", "Où la corde rencontre la ligne moyenne"], a: 1 },
-                { q: "Si la vitesse de l'avion diminue (ex. en approche), que fait le point de transition sur l'aile ?", o: ["Il avance vers le bord d'attaque", "Il recule vers le bord de fuite (la couche reste laminaire plus longtemps)", "Il disparaît", "Il reste exactement à la même place"], a: 1 },
-                { q: "Quelle est une caractéristique de la couche limite turbulente par rapport à la laminaire ?", o: ["Elle est plus mince", "Elle ne crée aucun frottement", "Elle est plus épaisse mais résiste mieux au décollement", "Elle provoque un décrochage immédiat"], a: 2 },
-                { q: "Pourquoi la couche limite finit-elle par décoller de l'extrados à grand angle d'attaque ?", o: ["Elle devient trop lourde", "Elle n'a plus l'énergie (consommée par le frottement) pour remonter la pression aval", "Elle devient trop rapide", "La viscosité de l'air disparaît"], a: 1 },
-                { q: "Lorsque la couche limite décolle, que se forme-t-il derrière le point de décollement (point D) ?", o: ["Un vide absolu", "Un écoulement laminaire parfait", "Un écoulement inversé et des tourbillons", "Une zone de Mach 1"], a: 2 },
-                { q: "Comment les avions de ligne contrôlent-ils le décollement de la couche limite à basse vitesse (ex. atterrissage) ?", o: ["En utilisant des becs à fente et volets à fentes", "En rentrant le train d'atterrissage", "En volant à l'envers", "En chauffant la voilure au rouge"], a: 0 },
-                { q: "Comment se nomme la force globale créée par l'aile dans un flux d'air (somme des surpressions et dépressions) ?", o: ["Le poids", "La poussée", "La résultante aérodynamique", "La force centripète"], a: 2 },
-                { q: "En quelles deux composantes la résultante aérodynamique est-elle décomposée ?", o: ["Poussée et Poids", "Portance (Rz) et Traînée (Rx)", "Tangage et Lacet", "Vitesse et Accélération"], a: 1 },
-                { q: "Par rapport au vent relatif, comment est dirigée la Portance (Rz) ?", o: ["Parallèle au vent relatif", "Perpendiculaire au vent relatif", "Vers le centre de la Terre", "Dans la direction de la poussée des moteurs"], a: 1 },
-                { q: "Par rapport au vent relatif, comment est dirigée la Traînée (Rx) ?", o: ["Perpendiculaire", "Vers le haut", "Parallèle au vent relatif (dans le même sens)", "Latéralement"], a: 2 },
-                { q: "Où s'applique la résultante aérodynamique sur le profil de l'aile ?", o: ["Au centre de gravité (CG)", "Au bord d'attaque", "Au bord de fuite", "Au centre de poussée (CP)"], a: 3 },
-                { q: "Qu'est-ce que l'angle d'attaque (incidence aérodynamique) ?", o: ["L'angle entre l'horizon et l'axe de l'avion", "L'angle entre la corde du profil et le vent relatif", "L'angle de calage défini par le constructeur", "L'angle de dièdre de l'aile"], a: 1 },
-                { q: "Que se passe-t-il au Point d'arrêt (Point de stagnation) à l'avant du profil ?", o: ["La vitesse de l'air est nulle (V=0)", "La vitesse de l'air est supersonique", "La pression est minimale", "L'air se liquéfie"], a: 0 },
-                { q: "À un angle d'attaque modéré (ex. 4°), comment évoluent la portance et la traînée ?", o: ["La portance et la traînée diminuent", "La portance augmente vite, la traînée augmente lentement", "La traînée augmente vite, la portance stagne", "Les deux sont nulles"], a: 1 },
-                { q: "Que se passe-t-il à l'angle d'attaque critique (ex. 12°-15° selon le profil) ?", o: ["L'avion s'arrête en l'air", "La traînée devient nulle", "La portance est à son maximum", "La voilure se brise"], a: 2 },
-                { q: "Que se passe-t-il si on dépasse l'angle d'attaque critique (ex. 20°) ?", o: ["Décrochage : les filets d'air décollent, la portance chute, la traînée augmente rapidement", "La portance double", "L'avion accélère", "L'écoulement redevient laminaire"], a: 0 },
-                { q: "Lorsqu'on augmente l'angle d'attaque avant le décrochage, que fait le centre de poussée (CP) ?", o: ["Il recule vers le bord de fuite", "Il se déplace vers l'avant (vers le bord d'attaque)", "Il ne bouge jamais", "Il sort de l'aile"], a: 1 },
-                { q: "Comment s'appelle la ligne droite reliant le bord d'attaque au bord de fuite d'un profil ?", o: ["L'envergure", "L'extrados", "La corde", "L'axe transversal"], a: 2 },
-                { q: "Comment s'appelle la ligne située à égale distance de l'extrados et de l'intrados ?", o: ["La ligne moyenne", "La ligne de flèche", "La corde", "Le longeron"], a: 0 },
-                { q: "L'épaisseur relative d'un profil se définit comme :", o: ["Le rapport de l'épaisseur maximale (h) sur la corde (l)", "La différence entre extrados et intrados", "Le volume de l'aile", "La masse de l'aile"], a: 0 },
-                { q: "Qu'est-ce que la courbure (cambrure) d'un profil ?", o: ["Le rayon du bord d'attaque", "L'écart maximal entre la corde et la ligne moyenne", "L'angle de flèche", "Le dièdre négatif"], a: 1 },
-                { q: "Un profil mince est défini par une épaisseur relative de :", o: ["e > 12%", "6% ≤ e < 12%", "e < 6%", "e = 50%"], a: 2 },
-                { q: "Quelle est la caractéristique d'un profil biconvexe symétrique ?", o: ["L'intrados est creux", "La ligne moyenne est confondue avec la corde", "Il a une épaisseur relative de 17%", "Il est utilisé pour les planeurs antiques"], a: 1 },
-                { q: "Pour quelle partie de l'avion utilise-t-on couramment un profil biconvexe symétrique ?", o: ["L'hélice", "Les empennages (dérive, stabilisateur)", "Les volets", "Le train d'atterrissage"], a: 1 },
-                { q: "Quelle est la particularité d'un profil à double courbure (Ligne moyenne en S) ?", o: ["Il est autostable (idéal pour les ailes volantes)", "Il n'a pas d'extrados", "Il génère une portance négative", "Il est utilisé uniquement sur les avions de chasse supersoniques"], a: 0 },
-                { q: "Le profil supercritique se caractérise par :", o: ["Une ligne moyenne parfaitement droite", "Un extrados très tendu (plat) et une forte épaisseur relative (~17%)", "Une forme en S inversé", "Une épaisseur de 2%"], a: 1 },
-                { q: "Quel est l'avantage du profil laminaire (épaisseur maximale vers 50% de la corde) ?", o: ["Il a moins de frottement", "Il génère plus de bruit", "Il est insensible au décrochage", "Il a une traînée induite nulle"], a: 0 },
-                { q: "Comment définit-on l'envergure (E) d'une aile ?", o: ["La largeur de l'aile à l'emplanture", "La distance entre le nez et la queue", "La distance d'un bout d'aile à l'autre bout d'aile (extrémités)", "La surface totale en mètres carrés"], a: 2 },
-                { q: "Dans le calcul de la surface (S) d'une aile, que doit-on inclure ?", o: ["Uniquement les ailerons", "Seulement la partie hors du fuselage", "La surface portante, y compris le prolongement fictif de l'aile dans le fuselage", "L'empennage horizontal"], a: 2 },
-                { q: "Comment se calcule l'allongement d'une aile de forme quelconque (ex. trapézoïdale) ?", o: ["λ = E² / S", "λ = S / E", "λ = E × Corde", "λ = Poids / Surface"], a: 0 },
-                { q: "Que signifie un grand allongement (λ élevé) pour une aile ?", o: ["L'aile est courte et large", "L'aile est ronde", "L'aile est longue et étroite (ex. planeur)", "L'aile n'a pas de corde"], a: 2 },
-                { q: "Qu'est-ce que l'angle de flèche d'une aile ?", o: ["L'angle d'attaque en croisière", "L'angle entre le fuselage et l'horizontale", "L'angle entre l'axe au quart avant de la corde moyenne et l'axe transversal", "L'angle de lacet maximal"], a: 2 },
-                { q: "Le terme anglais 'Angle of incidence' correspond en français à :", o: ["L'angle d'attaque", "L'angle de calage (fixé par le constructeur)", "L'angle de dièdre", "L'angle de lacet"], a: 1 },
-                { q: "Dans l'effet d'obstacle (Théorie de John Denker), l'air près de l'aile est :", o: ["Accéléré à Mach 2", "Retardé par rapport à l'air non perturbé", "Instantanément gelé", "Non affecté"], a: 1 },
-                { q: "La portance d'une balle de baseball (balle courbe) repose sur le même principe physique que :", o: ["La réflexion de la lumière", "La théorie cinétique des gaz", "L'effet de circulation et de déflexion d'une aile tournante (Effet Magnus)", "Le rayonnement thermique"], a: 2 },
-                { q: "Dans l'équation Rz = 1/2 ρ S V² Cz, que représente Cz ?", o: ["La vitesse du son", "La constante gravitationnelle", "Le coefficient de portance", "La force centripète"], a: 2 },
-                { q: "Dans l'équation Rx = 1/2 ρ S V² Cx, que représente Cx ?", o: ["Le coefficient de traînée", "Le centre de poussée", "La corde moyenne", "La compression axiale"], a: 0 },
-                { q: "Pour maintenir un palier stabilisé, l'avion doit avoir :", o: ["Une portance égale au poids, et une poussée égale à la traînée", "Une portance supérieure au poids", "Une poussée nulle", "Une traînée supérieure à la poussée"], a: 0 },
-                { q: "Si la densité de l'air (ρ) diminue de moitié en haute altitude, pour conserver la même portance (sans changer l'angle), que doit faire l'avion ?", o: ["Diminuer sa vitesse", "Voler sur le dos", "Augmenter sa vitesse", "Sortir les volets"], a: 2 },
-                { q: "Que décrit la 'déflexion' ou 'downwash' ?", o: ["Le rejet d'air chaud par le réacteur", "L'action de l'aile qui redirige l'air vers le bas après le bord de fuite", "Le mouvement d'air dans la cabine", "La turbulence de sillage"], a: 1 },
-                { q: "Un frisbee plane parce que :", o: ["Il n'a pas de masse", "Il défie la 1re loi de Newton", "Son bord d'attaque relevé et sa courbure créent une déflexion et une différence de pression", "Il est propulsé par la chaleur de la main"], a: 2 },
-                { q: "À quoi sert la rotation du frisbee si elle ne crée pas directement la portance ?", o: ["À générer de la lumière", "À augmenter la température de l'air", "À le stabiliser de manière gyroscopique", "À effrayer les oiseaux"], a: 2 },
-                { q: "Un aéroglisseur (hovercraft) utilise-t-il la portance aérodynamique classique d'une aile ?", o: ["Oui, par le théorème de Bernoulli", "Oui, avec l'effet Coanda", "Non, il utilise une surpression d'air statique sous la jupe (coussin d'air)", "Non, il utilise l'antigravité"], a: 2 },
-                { q: "Quelle est l'unité de la masse volumique de l'air (ρ) dans le SI ?", o: ["kg/m²", "N/m²", "kg/m³", "J/s"], a: 2 },
-                { q: "Si la masse volumique ρ de l'air au niveau de la mer est ~1.225 kg/m³, que vaut-elle environ à 6000m d'altitude ?", o: ["Près de 1.225 kg/m³", "Près de 2.5 kg/m³", "Près de 0.660 kg/m³ (presque moitié moins)", "Zéro absolu"], a: 2 },
-                { q: "Lequel des éléments suivants N'EST PAS l'une des trois grandes explications de la portance présentées ?", o: ["Différence de pression (Bernoulli)", "Déflexion de l'air (Newton)", "Condition d'adhérence/Viscosité (Coanda)", "Force de Coriolis"], a: 3 },
-                { q: "Lorsqu'on souffle au-dessus d'une feuille de papier courbe, elle se soulève. Quel effet principal cela illustre-t-il ?", o: ["L'effet Coanda (l'air suit la courbure et est dévié vers le bas)", "L'effet Venturi interne", "La force centrifuge", "Le principe d'Archimède"], a: 0 },
-                { q: "Comment appelle-t-on l'écoulement où les particules se mélangent et certaines remontent le courant (inversé) ?", o: ["Tourbillonnaire", "Laminaire", "Incompressible", "Supersonique"], a: 0 },
-                { q: "Pourquoi l'écoulement laminaire est-il recherché sur certaines voilures ?", o: ["Il génère la portance maximale absolue", "Il est impossible à décrocher", "Il offre la plus faible traînée de frottement", "Il augmente le bruit"], a: 2 },
-                { q: "La distance à la paroi où V = 0,99 V∞ définit quoi ?", o: ["La corde de l'aile", "L'épaisseur δ de la couche limite", "Le centre de poussée", "La longueur du fuselage"], a: 1 },
-                { q: "Une couche limite turbulente est...", o: ["Plus mince qu'une couche laminaire", "Totalement dépourvue de frottement", "Plus épaisse mais plus résistante au décollement", "Uniquement présente sur l'intrados"], a: 2 },
-                { q: "Plus le nombre de Reynolds est élevé...", o: ["Plus la couche limite reste laminaire longtemps", "Plus la transition vers la turbulence avance (vers le bord d'attaque)", "Plus l'avion vole lentement", "Moins il y a de portance"], a: 1 },
-                { q: "Comment la rugosité de la surface de l'aile affecte-t-il la transition de la couche limite ?", o: ["Elle retarde la transition vers le bord de fuite", "Elle avance la transition vers la turbulence", "Elle n'a aucun effet", "Elle élimine la couche limite"], a: 1 },
-                { q: "À grand angle d'attaque, la pression aval à surmonter par la couche limite à l'extrados...", o: ["Disparaît", "L'emporte sur l'énergie cinétique de la couche limite, causant le décollement", "Pousse l'avion en avant", "Refroidit l'air"], a: 1 },
-                { q: "Dans l'image d'une aile en soufflerie (fumée), l'écoulement tourbillonnaire au-dessus de l'aile indique :", o: ["Un vol de croisière parfait", "Un décrochage", "Une vitesse hypersonique", "L'utilisation de becs à fente"], a: 1 },
-                { q: "Les becs à fente (slats) sur le bord d'attaque servent à :", o: ["Ralentir l'avion en croisière", "Créer une couche d'air frais", "Réénergiser la couche limite à grand angle d'attaque pour retarder le décrochage", "Stocker du carburant supplémentaire"], a: 2 },
-                { q: "Le 'Downwash' d'un avion (l'air poussé vers le bas) est une conséquence directe de :", o: ["La traînée de forme", "La portance (3e loi de Newton)", "Le bruit des moteurs", "La climatisation de cabine"], a: 1 },
-                { q: "La pression sur l'intrados (dessous) d'une aile en vol normal est...", o: ["Inférieure à la pression atmosphérique", "Égale au vide absolu", "Supérieure à la pression sur l'extrados (surpression relative)", "Nulle"], a: 2 },
-                { q: "Quel symbole désigne le coefficient de traînée ?", o: ["Cz", "Cx", "Cp", "Cl"], a: 1 },
-                { q: "Quel symbole désigne le coefficient de portance ?", o: ["Cx", "Cz", "Cd", "Cm"], a: 1 },
-                { q: "Si la corde géométrique moyenne est 'lm', comment s'écrit la formule de l'allongement pour une aile trapézoïdale ?", o: ["E / lm (soit E² / S)", "E × lm", "S / E", "lm / S"], a: 0 },
-                { q: "Un planeur de haute performance a généralement un allongement :", o: ["Très faible", "Négatif", "Très élevé (ailes longues et étroites)", "De 1.0"], a: 2 },
-                { q: "La théorie de Bernoulli explique la portance uniquement par :", o: ["La température", "La différence de pression induite par des différences de vitesse", "La déflexion pure", "Le frottement"], a: 1 },
-                { q: "Pourquoi la théorie 'classique' des temps de parcours égaux est-elle réfutée en soufflerie ?", o: ["L'air du dessus va beaucoup plus vite et arrive AVANT l'air du dessous", "L'air du dessous arrive en premier", "L'air ne se divise jamais au bord d'attaque", "Bernoulli n'a jamais existé"], a: 0 },
-                { q: "Sur la cuillère passée sous le jet d'eau (expérience), l'eau qui 'colle' au dos de la cuillère démontre :", o: ["Le principe de Pascal", "La théorie des gaz", "L'effet Coanda (condition d'adhérence et viscosité)", "L'effet de sol"], a: 2 },
-                { q: "Dans l'équation de la quantité de mouvement L = ṁ · Δv, comment trouve-t-on 'ṁ' (débit massique) pour une aile ?", o: ["ṁ = ρ · S · V", "ṁ = P · V / T", "ṁ = M × A", "ṁ = C × D"], a: 0 },
-                { q: "Un avion de voltige qui vole sur le dos parvient à voler car :", o: ["Son profil d'aile s'inverse physiquement", "Le pilote modifie l'angle d'attaque pour créer une portance avec le nouvel extrados", "La gravité s'inverse", "Les moteurs soufflent vers le haut"], a: 1 },
-                { q: "Un profil 'plan convexe' a :", o: ["Deux surfaces bombées symétriques", "Un intrados presque plat et un extrados convexe", "Un intrados très creux", "Une forme en S"], a: 1 },
-                { q: "Lequel de ces éléments augmente la résistance de l'air (Traînée) au carré ?", o: ["La masse volumique", "La surface", "La vitesse de l'avion", "L'angle de calage"], a: 2 },
-                { q: "Si la portance Rz = 25 000 N, et que le poids de l'avion est de 25 000 N, l'avion :", o: ["Monte en flèche", "Descend rapidement", "Maintient son altitude (vol en palier)", "Décroche immédiatement"], a: 2 },
-                { q: "Quelle action du pilote change directement l'angle d'attaque en vol ?", o: ["Sortir les trains d'atterrissage", "Actionner la gouverne de direction", "Actionner la gouverne de profondeur (cabrer/piquer)", "Allumer les phares"], a: 2 },
-                { q: "La ligne pointillée de symétrie entre l'extrados et l'intrados d'un profil aérodynamique est appelée la ligne...", o: ["de courbure moyenne", "de flèche transversale", "de calage absolu", "de décrochage"], a: 0 },
-                { q: "Une balle frappée sans aucune rotation ('knuckleball' ou balle papillon) aura une trajectoire :", o: ["Parfaitement droite comme un laser", "Instable et imprévisible en raison des turbulences asymétriques aléatoires", "Courbe parfaite vers le bas", "Ascendante infinie"], a: 1 },
-                { q: "Quelle est l'unité du débit massique (ṁ) de l'air dévié par l'aile ?", o: ["m/s", "kg/m³", "kg/s", "N/s"], a: 2 },
-                { q: "L'augmentation de la vitesse (V) a quel effet principal sur la portance et la traînée ?", o: ["Elle les diminue", "Elle augmente la portance mais diminue la traînée", "Elle augmente de façon exponentielle la portance et la traînée (facteur V²)", "Aucun effet sans changer l'altitude"], a: 2 },
-                { q: "Le 'point de stagnation' d'une aile en vol est l'endroit où :", o: ["L'air atteint Mach 1", "La température de l'air est à son minimum absolu", "Les filets d'air se séparent (vitesse = 0 par rapport à l'aile)", "La portance est calculée"], a: 2 }
-            ]
-        };
-
-        let currentQuiz = [];
-        let currentIndex = 0;
-        let score = 0;
-
-        const screenMenu = document.getElementById('screen-menu');
-        const screenQuiz = document.getElementById('screen-quiz');
-        const screenResults = document.getElementById('screen-results');
-        
-        const quizTitle = document.getElementById('quiz-title');
-        const progressText = document.getElementById('progress-text');
-        const progressBar = document.getElementById('progress-bar');
-        const questionEl = document.getElementById('question');
-        const optionsEl = document.getElementById('options');
-        const nextBtn = document.getElementById('next-btn');
-
-        function shuffleArray(array) {
-            let shuffled = [...array];
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-            }
-            return shuffled;
-        }
-
-        window.startQuiz = function(bankId) {
-            currentQuiz = shuffleArray(databases[bankId]);
-            currentIndex = 0;
-            score = 0;
-            quizTitle.textContent = bankId === 'intra1' ? 'Examen Intra 1 (100 Qs)' : 'Examen Intra 2 (100 Qs)';
-            
-            screenMenu.classList.add('hidden');
-            screenResults.classList.add('hidden');
-            screenQuiz.classList.remove('hidden');
-            
-            loadQuestion();
-        };
-
-        function loadQuestion() {
-            nextBtn.style.display = 'none';
-            optionsEl.innerHTML = '';
-            
-            const qData = currentQuiz[currentIndex];
-            progressText.textContent = `Question ${currentIndex + 1} sur ${currentQuiz.length}`;
-            progressBar.value = currentIndex + 1;
-            progressBar.max = currentQuiz.length;
-            
-            questionEl.textContent = qData.q;
-            qData.o.forEach((optionText, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.textContent = optionText;
-                btn.onclick = () => selectAnswer(index, btn, qData.a);
-                optionsEl.appendChild(btn);
-            });
-        }
-
-        function selectAnswer(selectedIndex, button, correctIndex) {
-            const buttons = optionsEl.querySelectorAll('.option-btn');
-            buttons.forEach(btn => btn.disabled = true);
-            if (selectedIndex === correctIndex) {
-                button.classList.add('correct');
-                score++;
-            } else {
-                button.classList.add('wrong');
-                buttons[correctIndex].classList.add('correct');
-            }
-            nextBtn.style.display = 'block';
-        }
-
-        nextBtn.addEventListener('click', () => {
-            currentIndex++;
-            if (currentIndex < currentQuiz.length) {
-                loadQuestion();
-            } else {
-                screenQuiz.classList.add('hidden');
-                screenResults.classList.remove('hidden');
-                document.getElementById('score').textContent = score;
-            }
-        });
-    </script>
-</body>
-</html>
+        // Illustrations SVG des instruments (Cours 10)
+        const instrumentSVGs = {
+            anemometre: `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="#1e293b" stroke="#475569" stroke-width="6"/><path d="M 165 65 A 75 75 0 0 1 135 165" fill="none" stroke="#ffffff" stroke-width="6"/><path d="M 172 75 A 75 75 0 0 1 55 155" fill="none" stroke="#22c55e" stroke-width="6"/><path d="M 55 155 A 75 75 0 0 1 30 85" fill="none" stroke="#eab308" stroke-width="6"/><line x1="25" y1="83" x2="40" y2="87" stroke="#ef4444" stroke-width="4"/><text x="100" y="55" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">NŒUDS</text><text x="148" y="68" fill="#fff" font-size="12" font-weight="bold">40</text><text x="155" y="105" fill="#fff" font-size="12" font-weight="bold">60</text><text x="140" y="142" fill="#fff" font-size="12" font-weight="bold">80</text><text x="100" y="165" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">100</text><text x="60" y="152" fill="#fff" font-size="12" font-weight="bold">120</text><text x="42" y="120" fill="#fff" font-size="12" font-weight="bold">140</text><text x="42" y="88" fill="#fff" font-size="12" font-weight="bold">160</text><text x="58" y="60" fill="#fff" font-size="12" font-weight="bold">180</text><text x="85" y="42" fill="#fff" font-size="12" font-weight="bold">200</text><line x1="100" y1="100" x2="88" y2="168" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#64748b"/></svg>`,
+            altimetre: `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="#1e293b" stroke="#475569" stroke-width="6"/><text x="100" y="55" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">ALT</text><rect x="128" y="90" width="38" height="18" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/><text x="147" y="103" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">29.92</text><text x="100" y="32" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">0</text><text x="142" y="46" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">1</text><text x="168" y="82" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">2</text><text x="168" y="128" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">3</text><text x="142" y="164" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">4</text><text x="100" y="178" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">5</text><text x="58" y="164" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">6</text><text x="32" y="128" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">7</text><text x="32" y="82" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">8</text><text x="58" y="46" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">9</text><line x1="100" y1="100" x2="128" y2="118" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="100" y1="100" x2="122" y2="165" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#64748b"/></svg>`,
+            variometre: `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="#1e293b" stroke="#475569" stroke-width="6"/><text x="100" y="55" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">MONTÉE</text><text x="100" y="152" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">DESCENTE</text><text x="145" y="96" fill="#94a3b8" font-size="8" text-anchor="middle">PI/MIN</text><text x="145" y="108" fill="#94a3b8" font-size="8" text-anchor="middle">× 100</text><text x="30" y="105" fill="#fff" font-size="14" font-weight="bold">0</text><text x="52" y="60" fill="#fff" font-size="14" font-weight="bold">5</text><text x="100" y="35" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">10</text><text x="148" y="60" fill="#fff" font-size="14" font-weight="bold">15</text><text x="168" y="95" fill="#fff" font-size="13" font-weight="bold">20</text><text x="52" y="148" fill="#fff" font-size="14" font-weight="bold">5</text><text x="100" y="175" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">10</text><text x="148" y="148" fill="#fff" font-size="14" font-weight="bold">15</text><text x="168" y="115" fill="#fff" font-size="13" font-weight="bold">20</text><line x1="100" y1="100" x2="45" y2="55" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#64748b"/></svg>`,
+            horizon: `<svg viewBox="0 0 200 200"><defs><clipPath id="horClip"><circle cx="100" cy="100" r="88"/></clipPath></defs><circle cx="100" cy="100" r="95" fill="#1e293b" stroke="#475569" stroke-width="6"/><g clip-path="url(#horClip)" transform="rotate(-20 100 100)"><rect x="-20" y="-20" width="240" height="120" fill="#2563eb"/><rect x="-20" y="100" width="240" height="120" fill="#78350f"/><line x1="-20" y1="100" x2="220" y2="100" stroke="#fff" stroke-width="3"/><line x1="80" y1="80" x2="120" y2="80" stroke="#fff" stroke-width="2"/><line x1="70" y1="60" x2="130" y2="60" stroke="#fff" stroke-width="2"/><line x1="80" y1="120" x2="120" y2="120" stroke="#fff" stroke-width="2"/><line x1="70" y1="140" x2="130" y2="140" stroke="#fff" stroke-width="2"/><polygon points="100,15 94,27 106,27" fill="#fff"/></g><polygon points="100,12 94,4 106,4" fill="#f59e0b"/><path d="M 55 100 L 85 100 L 92 108 L 100 100 L 108 108 L 115 100 L 145 100" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="4" fill="#f59e0b"/></svg>`,
+            conservateur: `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="#1e293b" stroke="#475569" stroke-width="6"/><polygon points="100,14 94,4 106,4" fill="#f59e0b"/><text x="100" y="34" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">3</text><text x="135" y="44" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">6</text><text x="162" y="72" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">E</text><text x="168" y="106" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">12</text><text x="155" y="142" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">15</text><text x="128" y="168" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">S</text><text x="92" y="174" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">21</text><text x="58" y="160" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">24</text><text x="36" y="130" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">W</text><text x="36" y="92" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">30</text><text x="52" y="58" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">33</text><text x="75" y="40" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">N</text><path d="M 100 62 L 106 88 L 132 104 L 132 110 L 106 102 L 106 124 L 116 132 L 116 136 L 100 132 L 84 136 L 84 132 L 94 124 L 94 102 L 68 110 L 68 104 L 94 88 Z" fill="#f59e0b"/></svg>`,
+            coordonnateur: `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="95" fill="#1e293b" stroke="#475569" stroke-width="6"/><text x="100" y="52" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">COORDONNATEUR</text><text x="100" y="134" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">2 MIN</text><text x="42" y="142" fill="#fff" font-size="14" font-weight="bold">G</text><text x="148" y="142" fill="#fff" font-size="14" font-weight="bold">D</text><line x1="20" y1="100" x2="35" y2="100" stroke="#fff" stroke-width="3"/><line x1="165" y1="100" x2="180" y2="100" stroke="#fff" stroke-width="3"/><line x1="22" y1="118" x2="37" y2="114" stroke="#fff" stroke-width="3"/><line x1="163" y1="114" x2="178" y2="118" stroke="#fff" stroke-width="3"/><g transform="rotate(18 100 100)"><line x1="40" y1="100" x2="160" y2="100" stroke="#fff" stroke-width="4"/><line x1="100" y1="84" x2="100" y2="100" stroke="#fff" stroke-width="4"/><circle cx="100" cy="100" r="7" fill="#fff"/></g><path d="M 55 152 Q 100 16
